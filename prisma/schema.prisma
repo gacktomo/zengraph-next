@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+  runtime = "cloudflare"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Topic {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title String
+  description String
+  animationPath String
+  related RelatedTopic[] @relation("TopicRelatedTopic")
+  relatedRelatedTopic RelatedTopic[] @relation("RelatedTopicTopic")
+  roadmaps Roadmap[]
+  roadmapTopics RoadmapTopic[]
+}
+
+model RelatedTopic {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  topicId String @db.Uuid
+  relatedTopicId String @db.Uuid
+  topic Topic @relation(name: "TopicRelatedTopic", fields: [topicId], references: [id])
+  relatedTopic Topic @relation(name: "RelatedTopicTopic", fields: [relatedTopicId], references: [id])
+}
+
+model Roadmap {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title String
+  description String
+  topicId String @db.Uuid
+  topic Topic @relation(fields: [topicId], references: [id])
+  roadmapTopics RoadmapTopic[]
+}
+
+model RoadmapTopic {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  topicId String @db.Uuid
+  roadmapId String @db.Uuid
+  topic Topic @relation(fields: [topicId], references: [id])
+  roadmap Roadmap @relation(fields: [roadmapId], references: [id])
+}
